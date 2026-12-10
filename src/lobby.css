@@ -276,6 +276,210 @@ h2 {
 .feedback.is-error {
   color: #bd3024;
 }
+.login-view {
+  display: grid;
+  width: min(1120px, calc(100% - 64px));
+  min-height: calc(100vh - 138px);
+  place-items: start center;
+  margin: 0 auto;
+  padding-top: 96px;
+}
+.login-panel {
+  width: min(100%, 400px);
+}
+.login-panel h1 {
+  font-size: 42px;
+  line-height: 1;
+}
+.login-panel .button {
+  width: 100%;
+  margin-top: 24px;
+}
+.login-panel .feedback {
+  min-height: 18px;
+}
+.lobby-page {
+  min-height: calc(100vh - 138px);
+  padding-top: 38px;
+}
+.catalogue-page {
+  min-height: calc(100vh - 138px);
+  padding-top: 38px;
+}
+.catalogue-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.catalogue-heading .eyebrow {
+  margin-bottom: 9px;
+}
+.catalogue-heading h1 {
+  font-size: 42px;
+  line-height: 1;
+}
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  padding: 22px 0 38px;
+}
+.catalogue-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fffefa;
+}
+.catalogue-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: #e7e4dc;
+}
+.catalogue-card-copy {
+  padding: 12px;
+}
+.catalogue-card-copy h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.catalogue-card-copy p {
+  margin: 0;
+  color: #68675f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.deck-builder-page {
+  min-height: calc(100vh - 138px);
+  padding-top: 38px;
+}
+.deck-builder-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.deck-builder-heading .eyebrow {
+  margin-bottom: 9px;
+}
+.deck-builder-heading h1 {
+  font-size: 42px;
+  line-height: 1;
+}
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+.deck-actions .button {
+  font-family: "Space Grotesk", sans-serif;
+}
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  padding: 22px 0 38px;
+}
+.deck-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fffefa;
+}
+.deck-card.is-selected {
+  border: 2px solid var(--red);
+}
+.deck-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: #e7e4dc;
+}
+.deck-card-copy {
+  padding: 12px;
+}
+.deck-card-copy h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.deck-card-copy p {
+  margin: 0;
+  color: #68675f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.deck-card-select {
+  margin-top: 12px;
+}
+.deck-options {
+  display: grid;
+  max-width: 560px;
+  gap: 8px;
+  margin-top: 20px;
+}
+.deck-option {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: #fffefa;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+.deck-option[aria-pressed="true"] {
+  border: 2px solid var(--red);
+}
+.deck-selection > .button {
+  margin-top: 16px;
+}
+.match-room-page {
+  min-height: calc(100vh - 138px);
+  padding-top: 38px;
+}
+.match-room-heading {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.match-room-heading .eyebrow {
+  margin-bottom: 9px;
+}
+.match-room-heading .match-code {
+  display: inline-block;
+  font-size: 34px;
+}
+.match-room-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 22px 0 38px;
+}
+.match-room-seat {
+  min-width: 0;
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: #fffefa;
+}
+.match-room-seat .eyebrow {
+  margin-bottom: 8px;
+}
+.match-room-seat h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
 .active-match {
   display: flex;
   align-items: center;
@@ -380,6 +584,11 @@ footer a {
   footer {
     width: min(100% - 36px, 560px);
   }
+  .login-view {
+    width: min(100% - 36px, 560px);
+    min-height: calc(100vh - 138px);
+    padding-top: 64px;
+  }
   .intro {
     min-height: 300px;
     padding: 42px 3% 40px;
@@ -410,6 +619,23 @@ footer a {
   .lobby,
   .architecture {
     padding-inline: 3%;
+  }
+  .catalogue-heading h1 {
+    font-size: 36px;
+  }
+  .deck-builder-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .deck-builder-heading h1 {
+    font-size: 36px;
+  }
+  .deck-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .match-room-seats {
+    grid-template-columns: 1fr;
   }
   .lobby-actions {
     grid-template-columns: 1fr;
