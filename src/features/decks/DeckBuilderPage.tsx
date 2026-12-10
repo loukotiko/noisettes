@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import AppLayout from '../../components/AppLayout'
 import { loadCatalogue } from '../catalogue/catalogue'
 import type { CatalogueCard } from '../catalogue/types'
 import { saveDeck } from './decks'
@@ -13,6 +15,12 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 export default function DeckBuilderPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const requestedNextPath = searchParams.get('next')
+  const nextPath = requestedNextPath?.startsWith('/') && !requestedNextPath.startsWith('//')
+    ? requestedNextPath
+    : null
   const [catalogueState, setCatalogueState] = useState<CatalogueState>({ status: 'loading' })
   const [selectedCardIds, setSelectedCardIds] = useState<Set<string>>(() => new Set())
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
@@ -54,16 +62,14 @@ export default function DeckBuilderPage() {
     try {
       await saveDeck(deckName, [...selectedCardIds])
       setSaveStatus('saved')
+      if (nextPath) navigate(nextPath, { replace: true })
     } catch {
       setSaveStatus('error')
     }
   }
 
   return (
-    <>
-      <header className="topbar">
-        <div className="wordmark"><span className="wordmark-mark">T</span> {t('common.brand')}</div>
-      </header>
+    <AppLayout>
       <main className="deck-builder-page" data-testid="deck-builder" aria-busy={catalogueState.status === 'loading' || saveStatus === 'saving'}>
         <section aria-labelledby="deck-builder-title">
           <div className="deck-builder-heading">
@@ -133,7 +139,6 @@ export default function DeckBuilderPage() {
           )}
         </section>
       </main>
-      <footer><span>{t('common.footerBrand')}</span></footer>
-    </>
+    </AppLayout>
   )
 }

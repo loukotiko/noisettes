@@ -1,36 +1,71 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import AppLayout from '../../components/AppLayout'
+import { useAuthUser } from '../auth/useAuthUser'
+import { loadCatalogue } from '../catalogue/catalogue'
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const { user, isLoading: isAuthLoading } = useAuthUser()
+  const [cardCount, setCardCount] = useState<number | null>(null)
+  const isLoggedIn = user !== null
+
+  useEffect(() => {
+    let active = true
+
+    void loadCatalogue()
+      .then((cards) => {
+        if (active) setCardCount(cards.length)
+      })
+      .catch(() => {
+        if (active) setCardCount(null)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
-    <>
-      <header className="topbar">
-        <Link className="wordmark" to="/" aria-label={t('common.homeAria')}><span className="wordmark-mark">T</span> {t('common.brand')}</Link>
-        <Link className="button button-dark" to="/collection" data-testid="open-collection-menu">{t('home.collection')}</Link>
-        <Link className="button button-dark" to="/login?next=%2Flobby" data-testid="open-login">{t('home.login')} <span aria-hidden="true">→</span></Link>
-      </header>
-      <main data-testid="home-page">
-        <section className="intro" aria-labelledby="page-title">
-          <div className="intro-copy">
-            <p className="eyebrow">{t('home.eyebrow')}</p>
-            <h1 id="page-title">{t('home.titleFirst')}<br />{t('home.titleSecond')}<span className="title-period">.</span></h1>
-            <p className="lede">{t('home.description')}</p>
-            <Link className="button button-dark" to="/collection" data-testid="open-collection-home">{t('home.collection')}</Link>
+    <AppLayout>
+      <main className="home-hub" data-testid="home-page">
+        <section className="home-card home-play-card" aria-labelledby="home-play-title">
+          <div className="home-card-decoration" aria-hidden="true">01</div>
+          <div className="home-card-content">
+            <p className="eyebrow">{t('home.playEyebrow')}</p>
+            <h1 id="home-play-title">{t('home.playTitle')}</h1>
+            <p className="home-card-description">
+              {isLoggedIn ? t('home.playDescriptionConnected') : t('home.playDescriptionGuest')}
+            </p>
+            {isLoggedIn ? (
+              <Link className="button button-dark" to="/lobby" data-testid="open-play-home">
+                {t('home.chooseDeck')} <span aria-hidden="true">↗</span>
+              </Link>
+            ) : (
+              <Link className="button button-dark" to="/login?next=%2Flobby" data-testid="open-login-home">
+                {isAuthLoading ? t('home.checkingAccount') : t('home.login')} <span aria-hidden="true">↗</span>
+              </Link>
+            )}
           </div>
-          <div className="turn-stamp" aria-hidden="true"><span>TON</span><strong>TOUR</strong><i>↘</i></div>
+          <span className="home-card-mark" aria-hidden="true">↗</span>
         </section>
-        <section className="architecture" aria-label={t('home.architectureAria')}>
-          <div className="architecture-heading"><p className="eyebrow">{t('home.architectureEyebrow')}</p><p>{t('home.architectureSummary')}</p></div>
-          <div className="stack-list">
-            <div><span className="stack-index">01</span><span className="stack-name">Netlify</span><span className="stack-role">{t('home.hostingRole')}</span><span className="stack-mark">↗</span></div>
-            <div><span className="stack-index">02</span><span className="stack-name">Supabase</span><span className="stack-role">{t('home.supabaseRole')}</span><span className="stack-mark">↗</span></div>
-            <div><span className="stack-index">03</span><span className="stack-name">Postgres RPC</span><span className="stack-role">{t('home.rulesRole')}</span><span className="stack-mark">↗</span></div>
+
+        <section className="home-card home-collection-card" aria-labelledby="home-collection-title">
+          <div className="home-card-decoration" aria-hidden="true">02</div>
+          <div className="home-card-content">
+            <p className="eyebrow">{t('home.collectionEyebrow')}</p>
+            <h2 id="home-collection-title">{t('home.collectionTitle')}</h2>
+            <p className="home-card-description">
+              {cardCount === null ? t('home.collectionDescriptionFallback') : t('home.collectionDescription', { count: cardCount })}
+            </p>
+            <Link className="button button-outline" to="/collection" data-testid="open-collection-home">
+              {t('home.browseCards')} <span aria-hidden="true">→</span>
+            </Link>
           </div>
+          <span className="home-card-mark collection-mark" aria-hidden="true">✳</span>
         </section>
       </main>
-      <footer><span>{t('common.footerBrand')} <span className="footer-dot">●</span> {t('home.footerTag')}</span><a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">{t('home.dashboardLink')} ↗</a></footer>
-    </>
+    </AppLayout>
   )
 }

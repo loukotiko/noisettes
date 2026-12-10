@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import AppLayout from '../../components/AppLayout'
 import { loadCatalogue } from './catalogue'
 import type { CatalogueCard } from './types'
 
@@ -30,10 +31,7 @@ export default function CataloguePage() {
   }, [])
 
   return (
-    <>
-      <header className="topbar">
-        <div className="wordmark"><span className="wordmark-mark">T</span> {t('common.brand')}</div>
-      </header>
+    <AppLayout>
       <main className="catalogue-page" data-testid="catalogue" aria-busy={state.status === 'loading'}>
         <section aria-labelledby="catalogue-title">
           <div className="catalogue-heading">
@@ -63,7 +61,6 @@ export default function CataloguePage() {
           )}
         </section>
       </main>
-      <footer><span>{t('common.footerBrand')} <span className="footer-dot">●</span> {t('catalogue.footerTag')}</span></footer>
-    </>
+    </AppLayout>
   )
 }

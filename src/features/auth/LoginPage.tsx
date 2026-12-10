@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import AppLayout from '../../components/AppLayout'
 import { supabase } from '../../lib/supabase'
 
 function safeReturnPath(value: string | null) {
@@ -64,10 +65,7 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <header className="topbar">
-        <Link className="wordmark" to="/" aria-label={t('common.homeAria')}><span className="wordmark-mark">T</span> {t('common.brand')}</Link>
-      </header>
+    <AppLayout>
       <main className="login-view">
         <section className="login-panel" aria-labelledby="login-title">
           <p className="eyebrow">{t('auth.eyebrow')}</p>
@@ -78,7 +76,6 @@ export default function LoginPage() {
           <p className={`feedback${errorMessage ? ' is-error' : ''}`} role="status" aria-live="polite">{errorMessage}</p>
         </section>
       </main>
-      <footer><span>{t('common.footerBrand')} <span className="footer-dot">●</span> {t('home.footerTag')}</span></footer>
-    </>
+    </AppLayout>
   )
 }

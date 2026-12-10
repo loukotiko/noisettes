@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import AppLayout from '../../components/AppLayout'
 import { supabase } from '../../lib/supabase'
 import { loadMatchRoom } from './matches'
 import type { MatchRoom } from './matches'
@@ -51,10 +52,7 @@ export default function MatchRoomPage() {
   }, [matchId])
 
   return (
-    <>
-      <header className="topbar">
-        <div className="wordmark"><span className="wordmark-mark">T</span> tour de jeu</div>
-      </header>
+    <AppLayout>
       {state.status === 'loading' && <main className="match-room-page" data-testid="match-room-loading" aria-busy="true" />}
       {state.status === 'error' && <main className="match-room-page"><p className="feedback is-error" role="status">{t('matchRoom.error')}</p></main>}
       {state.status === 'loaded' && (
@@ -78,7 +76,6 @@ export default function MatchRoomPage() {
           </section>
         </main>
       )}
-      <footer><span>{t('common.footerBrand')}</span></footer>
-    </>
+    </AppLayout>
   )
 }

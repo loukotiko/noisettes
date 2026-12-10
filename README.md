@@ -1,12 +1,12 @@
-# Tour de jeu
+# Runebrawl
 
-Jeu de cartes en ligne, multijoueur et au tour par tour. L'objectif produit est de permettre aux joueurs de parcourir un catalogue, composer un deck, rejoindre une table et jouer une partie dont les coups sont validés côté serveur.
+Jeu de cartes en ligne, multijoueur et au tour par tour : une baston magique au corps à corps, dans une taverne ou dans la rue. L'objectif produit est de permettre aux joueurs de parcourir un catalogue, composer un deck, rejoindre une table et jouer une partie dont les coups sont validés côté serveur.
 
 ## État du produit
 
-Le dépôt est en cours de construction et n'est pas encore jouable de bout en bout. L'authentification Google, les tables, le catalogue public et l'interface de création/sauvegarde d'un deck de dix cartes sont présents. La migration de persistance des decks n'a pas encore été vérifiée sur une base PostgreSQL locale. La sélection du deck lors d'une jonction, la salle de partie, les règles de cartes, les conditions de victoire et la validation complète des coups restent à implémenter.
+Le dépôt est en cours de construction et n'est pas encore jouable de bout en bout. L'authentification Google, la création et la jonction d'une table à deux joueurs, le catalogue public, la création/sauvegarde de decks de dix cartes et le choix d'un deck à la création ou à la jonction sont implémentés. La salle de partie affiche le code et les decks des deux joueurs; elle ne propose pas encore de plateau ni d'actions de jeu. Le socle des règles est documenté dans [docs/regles-du-jeu.md](docs/regles-du-jeu.md); le moteur, le plateau et la validation complète des coups restent à implémenter. La migration de persistance des decks n'a pas encore été vérifiée sur une base PostgreSQL locale.
 
-Les tests E2E existants décrivent déjà plusieurs attentes : deux joueurs par table, un code de jonction et un deck de dix cartes distinctes. Ces contrats ne remplacent pas la spécification des règles du jeu.
+Les tests E2E existants décrivent plusieurs attentes de lobby et de deck : deux joueurs par table, un code de jonction et un deck de dix cartes distinctes. Ils ne couvrent pas encore le moteur décrit dans la spécification.
 
 ## Architecture cible
 
@@ -18,7 +18,7 @@ Les tests E2E existants décrivent déjà plusieurs attentes : deux joueurs par 
 - **Synchronisation** : Supabase Realtime signale les changements autorisés; les clients affichent l'état reçu et ne décident pas eux-mêmes de la validité d'un coup.
 - **Tests** : Playwright couvre les parcours navigateur et les scénarios à plusieurs joueurs. Les tests actuels mockent Supabase; des vérifications séparées devront couvrir les politiques RLS et l'intégration Realtime réelle.
 
-La fonction `play_move` actuelle ne valide pas encore les règles propres au jeu. Ne pas considérer le gameplay comme sécurisé ou terminé avant la définition de ces règles et l'ajout de leurs tests serveur.
+La fonction `play_move` actuelle ne valide pas encore les règles propres au jeu. Le gameplay ne peut pas être considéré comme sécurisé ou terminé avant l'implémentation serveur de la spécification et l'ajout de ses tests. Les détails d'enchaînement des effets et l'équilibrage restent à préciser.
 
 ## Démarrage local
 
@@ -37,7 +37,7 @@ Les clés Vite préfixées par `VITE_` sont intégrées au JavaScript public. La
 
 Les tests catalogue/deck attendent `PLAYWRIGHT_CATALOG_JSON`, un tableau JSON d'au moins dix cartes avec les champs `id`, `name`, `imageUrl` et `description`. Les E2E ne vérifient pas à eux seuls la sécurité du projet Supabase réel.
 
-À ce stade, les 7 premiers scénarios E2E passent avec ce catalogue de test. US-004 et US-009 attendent encore l'écran de sélection de deck après jonction et la salle de partie.
+Les scénarios E2E couvrent notamment l'accueil, la création d'une table, la jonction avec sélection du deck, l'affichage des deux joueurs dans la salle et le refus d'un troisième joueur. Ces tests mockent Supabase; ils ne valident pas encore la migration sur PostgreSQL, les politiques RLS ni Realtime sur un projet réel. Configure `PLAYWRIGHT_CATALOG_JSON` selon les indications ci-dessus pour lancer les parcours catalogue et deck.
 
 ## Déploiement Netlify
 
