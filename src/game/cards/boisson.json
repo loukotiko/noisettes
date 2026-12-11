@@ -1,0 +1,5 @@
+[
+  {"id":"rune-001","name":"Helenya Entourepinte","emoji":"🍺","description":"Quand jouée, les cartes adjacentes gagnent +1 et changent d’équipe aléatoirement.","basePower":4,"effects":[]},
+  {"id":"rune-002","name":"Driska Bibinesec","emoji":"🍷","description":"Si elle devait changer d’équipe, gagne +2 à la place.","basePower":3,"effects":[]},
+  {"id":"rune-003","name":"Francesca Charmegosier","emoji":"💋","description":"Quand jouée, une carte adjacente ciblée change d'équipe et perd -1.","basePower":-3,"effects":[]}
+]

@@ -1,0 +1,2 @@
+-- Intentionally retained as a no-op to preserve migration history.
+-- Card definitions and artwork are read from application files and are never seeded into Supabase.

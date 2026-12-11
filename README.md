@@ -4,7 +4,7 @@ Jeu de cartes en ligne, multijoueur et au tour par tour : une baston magique au 
 
 ## État du produit
 
-Le dépôt est en cours de construction et n'est pas encore jouable de bout en bout. L'authentification Google, la création et la jonction d'une table à deux joueurs, le catalogue public, la création/sauvegarde de decks de dix cartes et le choix d'un deck à la création ou à la jonction sont implémentés. La salle de partie affiche le code et les decks des deux joueurs; elle ne propose pas encore de plateau ni d'actions de jeu. Le socle des règles est documenté dans [docs/regles-du-jeu.md](docs/regles-du-jeu.md); le moteur, le plateau et la validation complète des coups restent à implémenter. La migration de persistance des decks n'a pas encore été vérifiée sur une base PostgreSQL locale.
+Le dépôt est en cours de construction et n'est pas encore jouable de bout en bout. L'authentification Google, les parties à deux joueurs, le catalogue local de 19 cartes avec des illustrations carrées en SVG et la création/sauvegarde de decks de dix cartes sont implémentés. Le moteur de règles pur est dans `src/game`; la salle en ligne n'exécute pas encore ce moteur côté serveur. Les définitions sont réparties par catégorie dans `src/game/cards/` et les illustrations générées sont dans `public/cards/`; Supabase ne conserve que les identifiants présents dans les decks.
 
 Les tests E2E existants décrivent plusieurs attentes de lobby et de deck : deux joueurs par table, un code de jonction et un deck de dix cartes distinctes. Ils ne couvrent pas encore le moteur décrit dans la spécification.
 
@@ -24,9 +24,11 @@ La fonction `play_move` actuelle ne valide pas encore les règles propres au jeu
 
 1. Crée un projet Supabase et configure le fournisseur Google dans Auth > Providers. Renseigne les identifiants OAuth Google et autorise les URL de redirection locale et de production dans Auth > URL Configuration.
 2. Copie `.env.example` vers `.env.local`, puis renseigne `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` avec les valeurs publiques du projet. Ne mets jamais une clé `service_role` dans le client.
-3. Applique les migrations avec la CLI Supabase (`supabase link` puis `supabase db push`) ou exécute dans l'ordre `supabase/migrations/20261210000100_multiplayer.sql`, `supabase/migrations/20261210000200_cards_catalogue.sql` puis `supabase/migrations/20261210132751_create_decks.sql` dans le SQL Editor.
+3. Applique les migrations avec la CLI Supabase (`supabase link` puis `supabase db push`) ou exécute les fichiers `supabase/migrations/*.sql` dans l'ordre de leur nom. La migration `20261210163938_use_file_card_catalogue.sql` retire la dépendance des decks aux lignes de cartes en base; elle ne copie aucun catalogue dans Supabase.
 4. Dans les réglages Data API du projet, vérifie que la Data API est activée et que le schéma `public` est exposé. Les migrations accordent les droits minimaux et activent RLS sur les tables concernées.
 5. Lance `npm run dev`.
+
+Les illustrations carrées avec emoji sont générées depuis `src/game/cards/` avec `npm run generate:card-art`.
 
 Les clés Vite préfixées par `VITE_` sont intégrées au JavaScript public. La sécurité repose sur les politiques RLS et les fonctions SQL, pas sur le secret des variables du navigateur.
 

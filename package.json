@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "generate:card-art": "node scripts/generate-card-art.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },

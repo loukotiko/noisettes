@@ -68,6 +68,8 @@ Les fenêtres de tour suivent cet ordre :
 6. Les effets de début de tour se résolvent, après ce tirage et avant la pose.
 7. Le jeu vérifie que le joueur actif peut poser une carte.
 
+Dans la version 1 du moteur, plusieurs cartes déclenchées dans une même fenêtre sont résolues dans l'ordre des cases (de gauche à droite, puis de haut en bas); les effets d'une carte suivent l'ordre de sa définition. Un effet qui crée ou détruit une carte résout immédiatement les déclencheurs de cette carte avant de reprendre l'effet appelant. Une action est limitée à 100 résolutions d'effet pour interrompre une chaîne infinie.
+
 Au début de la partie, les cinq cartes initiales sont tirées avant les effets de début de tour du premier joueur. « À chaque fin de tour » s'applique à la fin des tours des deux joueurs.
 
 Un effet de destruction déplace la carte au cimetière et libère sa case, puis résout son propre effet « lorsqu'elle est détruite ». Cet effet conserve la couleur précédente et la case d'origine comme contexte; il peut donc cibler la case libérée ou les emplacements adjacents. Aucun déclencheur général « lorsqu'une carte quelconque est détruite » ni aucun combat ne sont définis dans ce socle.
@@ -89,13 +91,14 @@ Après le tirage normal et les effets de début de tour, si le joueur actif n'a 
 
 ## 10. Modèle technique des cartes
 
-Les définitions de cartes sont écrites dans le code, séparées du moteur et éventuellement regroupées par thématique. Une définition porte au minimum un identifiant, un nom, une puissance de base et une liste d'effets. Chaque effet déclare son déclencheur ou sa condition continue, sa cible, son opération et ses paramètres. Les opérations sont interprétées par un moteur commun; les effets ne sont pas codés individuellement dans la logique du moteur.
+Les définitions de cartes sont écrites dans le code, séparées du moteur et regroupées en fichiers JSON par catégorie dans `src/game/cards/`. Une définition porte au minimum un identifiant, un nom, une puissance de base et une liste d'effets. Chaque effet déclare son déclencheur ou sa condition continue, sa cible, son opération et ses paramètres. Les opérations sont interprétées par un moteur commun; les effets ne sont pas codés individuellement dans la logique du moteur.
 
 L'instance de carte en partie porte son état courant, dont la zone, la couleur et la puissance actuelle. Le serveur valide les actions, effectue les tirages et résout les effets; le client affiche l'état reçu.
 
-## 11. À préciser avant d'implémenter le moteur complet
+## 11. Portée du moteur version 1
 
-- L'ordre de résolution de plusieurs effets dans la même fenêtre et les limites des enchaînements ou boucles.
-- La liste finale des opérations, conditions et sélecteurs disponibles pour les cartes.
-- Les effets de résurrection particuliers, qui pourront préciser leur destination et leur couleur.
-- Le catalogue initial et l'équilibrage des puissances et des effets.
+Le moteur version 1 utilise le catalogue courant de 19 cartes, réparties par catégorie dans des fichiers séparés, ainsi que les fenêtres décrites ci-dessus et un vocabulaire générique d'effets : modification de puissance, changement de couleur, destruction, création dans la rivière ou sur le plateau, tirage, défausse vers le cimetière, retour au pool et résurrection. Les cibles comprennent soi-même, les alliées/ennemies, les cartes adjacentes, des cartes aléatoires et certaines zones.
+
+Les choix encore ouverts (par exemple des coûts de pose, des diagonales ou d'autres zones) ne font pas partie du socle. Le moteur pur est dans `src/game/engine.ts`; les données et le contrat de contribution sont décrits dans `docs/architecture-moteur.md`.
+
+Le moteur pur n'est pas encore branché à la persistance des parties. Les RPC multijoueur actuels enregistrent les coups mais ne recalculent pas l'état avec cet interpréteur. Avant d'utiliser ce moteur pour des parties en ligne, il faut exécuter la résolution côté serveur et y persister l'état validé; le client ne doit jamais être l'autorité du plateau ou du score.

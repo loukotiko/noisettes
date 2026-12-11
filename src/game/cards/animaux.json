@@ -1,0 +1,7 @@
+[
+  {"id":"rune-012","name":"Estelle Poulechon","emoji":"🐄","description":"A +2 pour chaque animal dans la taverne.","basePower":4,"effects":[]},
+  {"id":"rune-013","name":"Paddie Grandiferme","emoji":"🐑","description":"Si une carte devait être améliorée, un animal rejoint aléatoirement la taverne, de la même couleur que la carte et de la force qui devait lui être accordée.","basePower":3,"effects":[]},
+  {"id":"rune-014","name":"Chalma Changenez","emoji":"🦊","description":"Quand jouée, transforme une carte adjacente en un animal aléatoire.","basePower":4,"effects":[]},
+  {"id":"rune-015","name":"Cochon","emoji":"🐖","description":"À la fin du tour, gagne +1. Quand sa force atteint 5, devient KO. Quand KO, donne +1 à toutes les cartes adjacentes.","basePower":1,"effects":[]},
+  {"id":"rune-016","name":"Poule","emoji":"🐔","description":"À la fin du tour, la carte adjacente la plus faible perd -1.","basePower":1,"effects":[]}
+]

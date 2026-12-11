@@ -636,7 +636,7 @@ h2 {
 .catalogue-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   object-fit: cover;
   background: #e7e4dc;
 }
@@ -683,6 +683,68 @@ h2 {
 .deck-actions .button {
   font-family: "Space Grotesk", sans-serif;
 }
+.deck-builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  align-items: start;
+  gap: 24px;
+}
+.deck-builder-main {
+  min-width: 0;
+}
+.deck-filter-bar {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 4px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: #f3efe5;
+}
+.deck-search {
+  display: grid;
+  gap: 5px;
+  max-width: 360px;
+}
+.deck-search label {
+  color: var(--ink);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+}
+.deck-search input {
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #fffefa;
+  color: var(--ink);
+  font: 13px "Space Grotesk", sans-serif;
+}
+.deck-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.deck-category-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid #c9c1b2;
+  background: #fffefa;
+  color: #555047;
+  cursor: pointer;
+  font: 11px "Space Grotesk", sans-serif;
+}
+.deck-category-filters button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fffefa;
+}
+.deck-category-filters button span {
+  opacity: .7;
+  font: 10px var(--mono);
+}
 .deck-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
@@ -696,30 +758,218 @@ h2 {
 }
 .deck-card.is-selected {
   border: 2px solid var(--red);
+  box-shadow: 0 0 0 2px rgba(154, 57, 48, .12);
+}
+.deck-card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.deck-card-button:focus-visible,
+.selected-deck-list button:focus-visible,
+.deck-category-filters button:focus-visible {
+  outline: 3px solid #b47834;
+  outline-offset: 2px;
+}
+.deck-card-button:disabled:not([aria-pressed="true"]) {
+  cursor: not-allowed;
+  opacity: .55;
 }
 .deck-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   object-fit: cover;
   background: #e7e4dc;
 }
 .deck-card-copy {
+  display: block;
   padding: 12px;
 }
-.deck-card-copy h2 {
-  margin: 0 0 6px;
+.deck-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.deck-card-title-row strong {
   font-size: 15px;
   line-height: 1.25;
 }
-.deck-card-copy p {
-  margin: 0;
+.deck-card-title-row b {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7d8b7;
+  color: var(--ink);
+  font: 12px var(--mono);
+}
+.deck-card-category {
+  display: block;
+  margin: 5px 0;
+  color: #81755f;
+  font: 9px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.deck-card-description {
+  display: block;
   color: #68675f;
   font-size: 12px;
   line-height: 1.45;
 }
-.deck-card-select {
+.deck-card-prompt {
+  display: block;
   margin-top: 12px;
+  color: var(--red);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+}
+.deck-card-button:hover .deck-card-prompt {
+  text-decoration: underline;
+}
+.selected-deck {
+  position: sticky;
+  top: 20px;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid #c8c0b1;
+  background: #f7f3e9;
+  box-shadow: 0 5px 18px rgba(43, 36, 27, .08);
+}
+.selected-deck-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.selected-deck-heading .eyebrow {
+  margin-bottom: 2px;
+  color: #8d5d35;
+  font-size: 9px;
+}
+.selected-deck-heading h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.selected-deck-heading > strong {
+  color: var(--ink);
+  font: 700 23px var(--mono);
+}
+.selected-deck-heading > strong span {
+  color: #8b857a;
+  font-size: 13px;
+}
+.selected-deck-meter {
+  height: 5px;
+  margin: 12px 0;
+  background: #ded7c9;
+}
+.selected-deck-meter span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transition: width 160ms ease;
+}
+.selected-deck .deck-name-field {
+  display: grid;
+  gap: 5px;
+  margin: 15px 0;
+}
+.selected-deck .deck-name-field label {
+  color: #5e574c;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+}
+.selected-deck .deck-name-field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #c9c1b2;
+  border-radius: 0;
+  background: #fffefa;
+  color: var(--ink);
+  font: 13px "Space Grotesk", sans-serif;
+}
+.selected-deck-empty,
+.selected-deck-hint {
+  margin: 12px 0;
+  color: #716c62;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.selected-deck-list {
+  display: grid;
+  max-height: min(58vh, 500px);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.selected-deck-list button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid #e1d9cb;
+  background-color: #fffefa;
+  background-position: center, right 4px center;
+  background-repeat: no-repeat;
+  background-size: cover, 48px 48px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.selected-deck-list button:hover {
+  border-color: var(--red);
+}
+.selected-deck-number {
+  color: #948c7f;
+  font: 10px var(--mono);
+}
+.selected-deck-save {
+  width: 100%;
+  margin-top: 12px;
+}
+.selected-deck-card-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.selected-deck-card-copy strong {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selected-deck-list button > b {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7d8b7;
+  font: 10px var(--mono);
+}
+.selected-deck-hint {
+  margin-bottom: 0;
+  padding-top: 9px;
+  border-top: 1px solid #ded7c9;
+  font: 10px var(--mono);
 }
 .deck-options {
   display: grid;
@@ -940,6 +1190,24 @@ footer a {
   .lobby,
   .architecture {
     padding-inline: 3%;
+  }
+  .catalogue-grid,
+  .deck-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 10px;
+  }
+  .deck-builder-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .selected-deck {
+    position: static;
+    order: -1;
+    width: 100%;
+    margin: 18px 0 0;
+  }
+  .selected-deck-list {
+    max-height: 260px;
   }
   .catalogue-heading h1 {
     font-size: 36px;

@@ -1,0 +1,5 @@
+[
+  {"id":"rune-009","name":"Placide Tournetête","emoji":"🔄","description":"Quand jouée, ramène une carte KO en tant qu’ennemie.","basePower":3,"effects":[]},
+  {"id":"rune-010","name":"Biella Ventremou","emoji":"🐍","description":"Quand jouée, rejoint le camp adverse.","basePower":-4,"effects":[]},
+  {"id":"rune-011","name":"Bénéric Girouette","emoji":"🎭","description":"Quand jouée, change de camp avec une carte adjacente.","basePower":3,"effects":[]}
+]
