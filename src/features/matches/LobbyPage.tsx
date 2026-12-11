@@ -6,8 +6,7 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../../components/AppLayout'
 import { supabase } from '../../lib/supabase'
-import { loadSavedDecks } from '../decks/decks'
-import type { SavedDeck } from '../decks/decks'
+import { loadSavedDecks, type SavedDeck } from '../decks'
 import { confirmMatchJoin, createMatch, prepareMatchJoin } from './matches'
 
 type DecksState =

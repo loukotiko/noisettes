@@ -20,7 +20,7 @@ export const BOARD_SIZE = 5
 export const BOARD_CELLS = BOARD_SIZE * BOARD_SIZE
 export const DECK_SIZE = 10
 export const INITIAL_RIVER_SIZE = 5
-export const GAME_RULES_VERSION = 1
+export const GAME_RULES_VERSION = 2
 const MAX_EFFECT_RESOLUTIONS_PER_MOVE = 100
 
 type ResolutionContext = {
@@ -28,6 +28,8 @@ type ResolutionContext = {
   sourceColor: CardColor
   sourcePosition: number | null
   resolutions: number
+  destroyerId?: string
+  powerAmount?: number
 }
 
 export class GameRuleError extends Error {
@@ -147,6 +149,12 @@ function selectTargets(
     case 'random_board': return chooseRandom(cardsOnBoard.map(({ card }) => card), random)
     case 'random_river': return chooseRandom(state.river, random)
     case 'random_graveyard': return chooseRandom(state.graveyard, random)
+    case 'destroyer': return context.destroyerId ? [getCard(state, context.destroyerId)].filter((card): card is CardInstance => Boolean(card && card.zone === 'board')) : []
+    case 'all_animals': return cardsOnBoard.filter(({ card }) => getCardDefinition(card.definitionId).category === 'Animaux').map(({ card }) => card)
+    case 'adjacent_weakest': {
+      const weakest = adjacent.map(({ card }) => card).sort((a, b) => a.currentPower - b.currentPower)[0]
+      return weakest ? [weakest] : []
+    }
     default: return sourceEntry ? [sourceEntry.card] : []
   }
 }
@@ -170,7 +178,12 @@ function recalculateContinuousEffects(state: GameState) {
     for (const effect of definition.effects) {
       if (effect.trigger !== 'continuous' || effect.operation !== 'modify_power' || !effect.amount) continue
       const targets = selectTargets(state, context, effect.target, () => 0)
-      for (const target of targets) target.currentPower += effect.amount
+      if (effect.perTarget) {
+        const source = getCard(state, context.sourceId)
+        if (source) source.currentPower += effect.amount * targets.length
+      } else {
+        for (const target of targets) target.currentPower += effect.amount
+      }
     }
   }
 }
@@ -204,6 +217,8 @@ function resolveTrigger(
   context: ResolutionContext,
   previousColor?: CardColor,
   previousPosition?: number | null,
+  destroyerId?: string,
+  powerAmount?: number,
 ) {
   const source = getCard(state, sourceId)
   if (!source) return
@@ -217,22 +232,36 @@ function resolveTrigger(
       && (effect.scope ?? 'owner_turn') === 'owner_turn'
       && sourceColor !== getPlayer(state, state.activePlayerId).color) continue
     enforceResolutionLimit(context)
-    const effectContext = { sourceId, sourceColor, sourcePosition, resolutions: context.resolutions }
+    const effectContext = { sourceId, sourceColor, sourcePosition, resolutions: context.resolutions, destroyerId, powerAmount }
     resolveEffect(state, effect, effectContext, random, context)
     recalculateContinuousEffects(state)
     pushEvent(state, { type: 'effect_resolved', cardInstanceId: sourceId, message: `${definition.name}: ${effect.operation}` })
   }
 }
 
-function destroyCard(state: GameState, target: CardInstance, random: RandomSource, context: ResolutionContext) {
+function applyPowerDelta(state: GameState, target: CardInstance, amount: number, random: RandomSource, chain: ResolutionContext) {
+  if (target.zone !== 'board' || amount === 0) return
+  if (amount > 0) {
+    for (const { card: observer } of boardCards(state)) {
+      if (!getCardDefinition(observer.definitionId).effects.some((effect) => effect.trigger === 'power_modified')) continue
+      resolveTrigger(state, observer.instanceId, 'power_modified', random, chain, target.color, boardPosition(state, target.instanceId), undefined, amount)
+    }
+  }
+  target.permanentPowerDelta += amount
+  target.currentPower += amount
+}
+
+function destroyCard(state: GameState, target: CardInstance, random: RandomSource, context: ResolutionContext, destroyerId = context.sourceId) {
   const position = boardPosition(state, target.instanceId)
   if (position === null) return
+  resolveTrigger(state, target.instanceId, 'destroying', random, context)
+  if (target.zone !== 'board' || boardPosition(state, target.instanceId) !== position) return
   const previousColor = target.color
   state.board[position] = null
   target.zone = 'graveyard'
   state.graveyard.push(target)
   pushEvent(state, { type: 'card_destroyed', cardInstanceId: target.instanceId, position, message: `${getCardDefinition(target.definitionId).name} détruite` })
-  resolveTrigger(state, target.instanceId, 'destroyed', random, context, previousColor, position)
+  resolveTrigger(state, target.instanceId, 'destroyed', random, context, previousColor, position, destroyerId)
 }
 
 function addCreatedCard(
@@ -243,9 +272,14 @@ function addCreatedCard(
   position: number | null,
   random: RandomSource,
   context: ResolutionContext,
+  power?: number,
 ) {
   const definition = getCardDefinition(definitionId)
   const card = makeInstance(definition, state.nextInstanceNumber++, destination)
+  if (power !== undefined) {
+    card.basePower = power
+    card.currentPower = power
+  }
   card.color = destination === 'river' ? 'neutral' : color
 
   if (destination === 'river') {
@@ -276,28 +310,131 @@ function resolveEffect(
 
   switch (effect.operation) {
     case 'modify_power':
-      for (const target of targets) {
-        if (target.zone === 'board') {
-          target.permanentPowerDelta += effect.amount ?? 0
-          target.currentPower += effect.amount ?? 0
-        }
-      }
+      for (const target of targets) applyPowerDelta(state, target, effect.amount ?? 0, random, chain)
       return
 
     case 'change_color':
       for (const target of targets) {
-        if (target.zone === 'board') target.color = relationColor(context.sourceColor, effect.color)
+        if (target.zone !== 'board') continue
+        if (getCardDefinition(target.definitionId).effects.some((candidate) => candidate.trigger === 'color_change_attempt')) {
+          resolveTrigger(state, target.instanceId, 'color_change_attempt', random, chain)
+          continue
+        }
+        target.color = relationColor(context.sourceColor, effect.color)
       }
       return
 
+    case 'change_color_random':
+      for (const target of targets) {
+        if (target.zone !== 'board') continue
+        if (getCardDefinition(target.definitionId).effects.some((candidate) => candidate.trigger === 'color_change_attempt')) {
+          resolveTrigger(state, target.instanceId, 'color_change_attempt', random, chain)
+          continue
+        }
+        target.color = random() < 0.5 ? context.sourceColor : otherColor(context.sourceColor)
+      }
+      return
+
+    case 'change_color_and_power':
+      for (const target of targets) {
+        if (target.zone !== 'board') continue
+        if (getCardDefinition(target.definitionId).effects.some((candidate) => candidate.trigger === 'color_change_attempt')) {
+          resolveTrigger(state, target.instanceId, 'color_change_attempt', random, chain)
+        } else {
+          target.color = relationColor(context.sourceColor, effect.color)
+        }
+        applyPowerDelta(state, target, effect.amount ?? 0, random, chain)
+      }
+      return
+
+    case 'swap_colors': {
+      const source = getCard(state, context.sourceId)
+      const target = targets[0]
+      if (source?.zone === 'board' && target?.zone === 'board') {
+        const protectedCards = [source, target].filter((card) => getCardDefinition(card.definitionId).effects.some((candidate) => candidate.trigger === 'color_change_attempt'))
+        if (protectedCards.length) {
+          for (const card of protectedCards) resolveTrigger(state, card.instanceId, 'color_change_attempt', random, chain)
+        } else [source.color, target.color] = [target.color, source.color]
+      }
+      return
+    }
+
     case 'destroy':
-      for (const target of targets) destroyCard(state, target, random, chain)
+      for (const target of targets) destroyCard(state, target, random, chain, context.sourceId)
+      return
+
+    case 'destroy_and_move_self': {
+      const target = targets[0]
+      const source = getCard(state, context.sourceId)
+      const position = target ? boardPosition(state, target.instanceId) : null
+      if (!target || position === null || !source || source.zone !== 'board') return
+      destroyCard(state, target, random, chain, context.sourceId)
+      if (source.zone === 'board' && state.board[position] === null) {
+        const oldPosition = boardPosition(state, source.instanceId)
+        if (oldPosition !== null) state.board[oldPosition] = null
+        state.board[position] = source
+      }
+      return
+    }
+
+    case 'destroy_and_absorb': {
+      const target = targets[0]
+      const source = getCard(state, context.sourceId)
+      if (!target || !source || target.zone !== 'board' || source.zone !== 'board') return
+      const power = target.currentPower
+      destroyCard(state, target, random, chain, context.sourceId)
+      if (source.zone === 'board') {
+        applyPowerDelta(state, source, power, random, chain)
+      }
+      return
+    }
+
+    case 'transfer_power_to_destroyer': {
+      const target = targets[0]
+      const source = getCard(state, context.sourceId)
+      if (!source || !target || target.zone !== 'board') return
+      applyPowerDelta(state, target, source.currentPower, random, chain)
+      return
+    }
+
+    case 'move_self_to_random_empty': {
+      const source = getCard(state, context.sourceId)
+      if (!source || source.zone !== 'board') return
+      const current = boardPosition(state, source.instanceId)
+      const empty = state.board.flatMap((card, position) => card === null && position !== current ? [position] : [])
+      if (!empty.length) return
+      if (current !== null) state.board[current] = null
+      state.board[empty[rollIndex(empty.length, random)]] = source
+      return
+    }
+
+    case 'destroy_if_power_at_least':
+      for (const target of targets) if (target.zone === 'board' && target.currentPower >= (effect.amount ?? 0)) destroyCard(state, target, random, chain, context.sourceId)
       return
 
     case 'create_card':
-      if (!effect.cardId || !effect.destination) return
-      addCreatedCard(state, effect.cardId, effect.destination, relationColor(context.sourceColor, effect.color), null, random, chain)
+      if ((!effect.cardId && !effect.category) || !effect.destination) return
+      {
+        const options = CARD_CATALOG.filter((definition) => effect.cardId ? definition.id === effect.cardId : definition.category === effect.category)
+        if (!options.length) return
+        const definition = options[effect.cardId ? 0 : rollIndex(options.length, random)]
+        addCreatedCard(state, definition.id, effect.destination, relationColor(context.sourceColor, effect.color), null, random, chain, context.powerAmount)
+      }
       return
+
+    case 'transform': {
+      const target = targets[0]
+      const choices = CARD_CATALOG.filter((definition) => definition.id !== target?.definitionId
+        && (!effect.category || definition.category === effect.category))
+      if (!target || !choices.length) return
+      const definition = choices[rollIndex(choices.length, random)]
+      target.definitionId = definition.id
+      target.basePower = definition.basePower
+      target.permanentPowerDelta = 0
+      target.currentPower = definition.basePower
+      if (context.powerAmount !== undefined) target.currentPower = context.powerAmount
+      return
+    }
 
     case 'draw_to_river':
       for (let count = 0; count < (effect.amount ?? 1) && state.pool.length > 0; count += 1) {
@@ -319,8 +456,10 @@ function resolveEffect(
 
     case 'return_to_pool':
       for (const target of targets) {
-        const card = takeFromZone(state, target.instanceId)
-        if (!card || card.zone !== 'graveyard') continue
+        const position = boardPosition(state, target.instanceId)
+        const card = position === null ? takeFromZone(state, target.instanceId) : state.board[position]
+        if (!card || !['graveyard', 'board'].includes(card.zone)) continue
+        if (position !== null) state.board[position] = null
         card.zone = 'pool'
         card.color = 'neutral'
         resetPower(card)

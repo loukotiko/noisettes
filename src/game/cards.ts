@@ -21,11 +21,11 @@ const categories = [
 export const CARD_CATALOG = categories.flatMap(({ name: category, cards }) =>
   cards.map((card) => ({ ...card, category })),
 ) as CardDefinition[]
-export const CARD_CATALOG_VERSION = 2
+export const CARD_CATALOG_VERSION = 3
 
-const triggers = new Set(['played', 'turn_start', 'turn_end', 'destroyed', 'created', 'continuous'])
-const operations = new Set(['modify_power', 'change_color', 'destroy', 'create_card', 'draw_to_river', 'move_to_graveyard', 'return_to_pool', 'resurrect'])
-const targets = new Set(['self', 'adjacent_allies', 'adjacent_enemies', 'adjacent_board', 'random_adjacent', 'all_allies', 'all_enemies', 'all_board', 'random_ally', 'random_enemy', 'random_board', 'random_river', 'random_graveyard'])
+const triggers = new Set(['played', 'turn_start', 'turn_end', 'destroying', 'destroyed', 'created', 'continuous', 'color_change_attempt', 'power_modified'])
+const operations = new Set(['modify_power', 'change_color', 'change_color_random', 'change_color_and_power', 'swap_colors', 'destroy', 'destroy_and_move_self', 'destroy_if_power_at_least', 'destroy_and_absorb', 'transfer_power_to_destroyer', 'move_self_to_random_empty', 'create_card', 'transform', 'draw_to_river', 'move_to_graveyard', 'return_to_pool', 'resurrect'])
+const targets = new Set(['self', 'adjacent_allies', 'adjacent_enemies', 'adjacent_board', 'random_adjacent', 'all_allies', 'all_enemies', 'all_board', 'random_ally', 'random_enemy', 'random_board', 'random_river', 'random_graveyard', 'adjacent_weakest', 'destroyer', 'all_animals'])
 const relations = new Set(['owner', 'opponent', 'neutral'])
 const destinations = new Set(['board', 'river'])
 
@@ -46,16 +46,19 @@ function validateCatalog(catalog: CardDefinition[]) {
       if (effect.scope && !['owner_turn', 'each_turn'].includes(effect.scope)) throw new Error(`Unsupported turn scope in ${card.id}`)
       if (effect.color && !relations.has(effect.color)) throw new Error(`Unsupported color relation in ${card.id}`)
       if (effect.destination && !destinations.has(effect.destination)) throw new Error(`Unsupported destination in ${card.id}`)
-      if (effect.operation === 'create_card' && (!effect.cardId || !ids.has(effect.cardId))) {
+      if (effect.category && !categories.some(({ name }) => name === effect.category)) throw new Error(`Unknown effect category in ${card.id}: ${effect.category}`)
+      if (effect.perTarget && (effect.trigger !== 'continuous' || effect.operation !== 'modify_power')) throw new Error(`Per-target scaling is only supported for continuous power effects in ${card.id}`)
+      if (effect.operation === 'create_card' && effect.cardId && !ids.has(effect.cardId)) {
         throw new Error(`Created card does not exist: ${effect.cardId ?? '(missing ID)'}`)
       }
+      if (effect.operation === 'create_card' && !effect.cardId && !effect.category) throw new Error(`Card creation needs a card ID or category in ${card.id}`)
       if (effect.operation === 'modify_power' && !Number.isInteger(effect.amount)) throw new Error(`Power effect needs an integer amount in ${card.id}`)
       if (effect.operation === 'draw_to_river' && (!Number.isInteger(effect.amount) || effect.amount! < 1)) {
         throw new Error(`Draw effect needs a positive integer amount in ${card.id}`)
       }
       if (effect.operation === 'create_card' && !effect.destination) throw new Error(`Card creation needs a destination in ${card.id}`)
       if (effect.operation === 'move_to_graveyard' && effect.target !== 'random_river') throw new Error(`Discard effects must select a river card in ${card.id}`)
-      if (effect.operation === 'return_to_pool' && effect.target !== 'random_graveyard') throw new Error(`Return effects must select a graveyard card in ${card.id}`)
+      if (effect.operation === 'return_to_pool' && !['random_graveyard', 'random_adjacent'].includes(effect.target ?? '')) throw new Error(`Return effects need a graveyard or adjacent target in ${card.id}`)
       if (effect.operation === 'resurrect' && (effect.target !== 'random_graveyard' || effect.destination !== 'board')) {
         throw new Error(`Resurrection must move a graveyard card to the board in ${card.id}`)
       }

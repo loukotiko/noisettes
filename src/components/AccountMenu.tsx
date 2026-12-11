@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { useAuthUser } from '../features/auth/useAuthUser'
+import { useAuthUser } from '../features/auth'
 
 function getInitials(user: User | null) {
   const fullName = user?.user_metadata?.full_name

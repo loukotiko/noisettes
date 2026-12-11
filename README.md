@@ -35,6 +35,8 @@ Les clés Vite préfixées par `VITE_` sont intégrées au JavaScript public. La
 ## Vérification
 
 - `npm run build` vérifie TypeScript et produit le build.
+- `npm run test:architecture` vérifie les dépendances entre modules, l'absence de cycles et les invariants de structure.
+- `npm run test:unit` lance les tests unitaires et architecturaux.
 - `npm run test:e2e` lance les tests Playwright.
 
 Les tests catalogue/deck attendent `PLAYWRIGHT_CATALOG_JSON`, un tableau JSON d'au moins dix cartes avec les champs `id`, `name`, `imageUrl` et `description`. Les E2E ne vérifient pas à eux seuls la sécurité du projet Supabase réel.

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../../components/AppLayout'
-import { loadCatalogue } from '../catalogue/catalogue'
-import type { CatalogueCard } from '../catalogue/types'
+import { loadCatalogue, type CatalogueCard } from '../catalogue'
 import { saveDeck } from './decks'
 
 type CatalogueState =

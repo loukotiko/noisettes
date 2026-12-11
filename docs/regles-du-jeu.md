@@ -74,6 +74,8 @@ Au début de la partie, les cinq cartes initiales sont tirées avant les effets 
 
 Un effet de destruction déplace la carte au cimetière et libère sa case, puis résout son propre effet « lorsqu'elle est détruite ». Cet effet conserve la couleur précédente et la case d'origine comme contexte; il peut donc cibler la case libérée ou les emplacements adjacents. Aucun déclencheur général « lorsqu'une carte quelconque est détruite » ni aucun combat ne sont définis dans ce socle.
 
+Un effet « avant sa destruction » peut remplacer le KO si la carte quitte sa case pendant cette fenêtre; sinon elle est détruite normalement. Un effet « avant un changement d'équipe » peut empêcher ce changement et appliquer son remplacement. Un effet qui réagit à une amélioration se résout pour chaque bonus positif permanent avant qu'il soit appliqué. Les effets de transformation choisissent uniformément parmi les définitions admissibles; ils gardent l'instance, la couleur et la case, puis remplacent sa puissance de base. Les effets qui déplacent une carte à la réserve la remettent dans le pool, la rendent neutre et réinitialisent sa puissance.
+
 Une carte créée sur la grille est une nouvelle instance d'une définition nommée par l'effet. Elle ne vient pas du pool initial, n'est pas considérée comme jouée et ne déclenche pas « lorsqu'elle est jouée ». Un effet « lorsqu'elle est créée » peut s'appliquer si la carte en possède un.
 
 ## 8. Rivière et pool
@@ -97,7 +99,7 @@ L'instance de carte en partie porte son état courant, dont la zone, la couleur 
 
 ## 11. Portée du moteur version 1
 
-Le moteur version 1 utilise le catalogue courant de 19 cartes, réparties par catégorie dans des fichiers séparés, ainsi que les fenêtres décrites ci-dessus et un vocabulaire générique d'effets : modification de puissance, changement de couleur, destruction, création dans la rivière ou sur le plateau, tirage, défausse vers le cimetière, retour au pool et résurrection. Les cibles comprennent soi-même, les alliées/ennemies, les cartes adjacentes, des cartes aléatoires et certaines zones.
+Le moteur version 1 utilise le catalogue courant de 19 cartes, réparties par catégorie dans des fichiers séparés, ainsi que les fenêtres décrites ci-dessus et un vocabulaire générique d'effets : modification de puissance, changement ou échange de couleur, destruction et remplacement de KO, transformation, création dans la rivière ou sur le plateau, tirage, défausse vers le cimetière, retour au pool et résurrection. Les cibles comprennent soi-même, les alliées/ennemies, les cartes adjacentes, la carte adjacente la plus faible, les animaux et des cartes aléatoires de certaines zones.
 
 Les choix encore ouverts (par exemple des coûts de pose, des diagonales ou d'autres zones) ne font pas partie du socle. Le moteur pur est dans `src/game/engine.ts`; les données et le contrat de contribution sont décrits dans `docs/architecture-moteur.md`.
 

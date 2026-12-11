@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../../components/AppLayout'
-import { useAuthUser } from '../auth/useAuthUser'
-import { loadCatalogue } from '../catalogue/catalogue'
+import { useAuthUser } from '../auth'
+import { loadCatalogue } from '../catalogue'
 
 export default function HomePage() {
   const { t } = useTranslation()

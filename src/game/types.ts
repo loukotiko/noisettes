@@ -1,12 +1,21 @@
 export type PlayerColor = 'blue' | 'red'
 export type CardColor = PlayerColor | 'neutral'
 export type CardZone = 'pool' | 'river' | 'board' | 'graveyard'
-export type EffectTrigger = 'played' | 'turn_start' | 'turn_end' | 'destroyed' | 'created' | 'continuous'
+export type EffectTrigger = 'played' | 'turn_start' | 'turn_end' | 'destroying' | 'destroyed' | 'created' | 'continuous' | 'color_change_attempt' | 'power_modified'
 export type EffectOperation =
   | 'modify_power'
   | 'change_color'
+  | 'change_color_random'
+  | 'change_color_and_power'
+  | 'swap_colors'
   | 'destroy'
+  | 'destroy_and_move_self'
+  | 'destroy_if_power_at_least'
+  | 'destroy_and_absorb'
+  | 'transfer_power_to_destroyer'
+  | 'move_self_to_random_empty'
   | 'create_card'
+  | 'transform'
   | 'draw_to_river'
   | 'move_to_graveyard'
   | 'return_to_pool'
@@ -26,6 +35,9 @@ export type EffectTarget =
   | 'random_board'
   | 'random_river'
   | 'random_graveyard'
+  | 'adjacent_weakest'
+  | 'destroyer'
+  | 'all_animals'
 
 export type EffectColor = 'owner' | 'opponent' | 'neutral'
 export type EffectDestination = 'board' | 'river'
@@ -40,6 +52,9 @@ export type CardEffect = {
   color?: EffectColor
   cardId?: string
   destination?: EffectDestination
+  /** Multiplies a continuous bonus by the number of selected cards. */
+  perTarget?: boolean
+  category?: string
 }
 
 export type CardDefinition = {

@@ -1,3 +1,3 @@
 [
-  {"id":"rune-018","name":"Joe Masker","emoji":"🪄","description":"À la fin du tour, se transforme aléatoirement en une autre carte et gagne +2.","basePower":0,"effects":[]}
+  {"id":"rune-018","name":"Joe Masker","emoji":"🪄","description":"À la fin du tour, se transforme aléatoirement en une autre carte et gagne +2.","basePower":0,"effects":[{"trigger":"turn_end","operation":"transform","target":"self","scope":"each_turn"},{"trigger":"turn_end","operation":"modify_power","target":"self","amount":2,"scope":"each_turn"}]}
 ]

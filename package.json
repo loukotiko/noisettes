@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test:architecture": "node --test tests/unit/game-architecture.test.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "generate:card-art": "node scripts/generate-card-art.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test"

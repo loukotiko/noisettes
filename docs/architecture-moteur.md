@@ -13,7 +13,8 @@ Le moteur ne dépend ni de React ni de Supabase. L’état ne contient que des v
 
 - Plateau orthogonal de 5 × 5, decks de dix définitions distinctes et rivière commune initiale de cinq cartes.
 - Instance unique par carte, circulation pool → rivière → plateau → cimetière, couleurs neutres/bleu/rouge et score par puissance actuelle.
-- Fenêtres `played`, `turn_start`, `turn_end`, `destroyed`, `created` et `continuous`.
+- Fenêtres `played`, `turn_start`, `turn_end`, `destroying`, `destroyed`, `created`, `continuous`, `color_change_attempt` et `power_modified`.
+- Interprétation générique des déplacements, transformations et réactions de remplacement. Les opérations restent déclarées dans les données des cartes; aucun identifiant de carte n'est utilisé par l'interpréteur.
 - Auras recalculées depuis la puissance de base et les changements permanents; un recalcul ne cumule donc jamais une aura.
 - Résolution des effets séquentielle dans l’ordre des cartes du plateau puis dans l’ordre déclaré. Une limite par action protège contre les chaînes infinies.
 - Partie terminée après les effets de début de tour si aucune carte ne peut être posée; les scores finaux déterminent le vainqueur ou une égalité.

@@ -1,7 +1,7 @@
 [
-  {"id":"rune-004","name":"Kornie Labalayette","emoji":"🧹","description":"À la fin du tour, met KO la plus faible carte adjacente et prend sa place.","basePower":2,"effects":[]},
-  {"id":"rune-005","name":"Vilente Vindonne","emoji":"🪓","description":"Quand KO, donne sa puissance à sa bourrelle.","basePower":3,"effects":[]},
-  {"id":"rune-006","name":"Mariène Mordebout","emoji":"🪦","description":"Quand jouée, ramène une carte KO en tant qu’alliée.","basePower":0,"effects":[]},
-  {"id":"rune-007","name":"Donnik Boisang","emoji":"🪵","description":"Quand jouée, met KO une carte alliée adjacente et absorbe sa puissance.","basePower":4,"effects":[]},
-  {"id":"rune-008","name":"Venkyr Petivent","emoji":"🐇","description":"Si elle devait être KO, se déplace aléatoirement dans la taverne à la place.","basePower":3,"effects":[]}
+  {"id":"rune-004","name":"Kornie Labalayette","emoji":"🧹","description":"À la fin du tour, met KO la plus faible carte adjacente et prend sa place.","basePower":2,"effects":[{"trigger":"turn_end","operation":"destroy_and_move_self","target":"adjacent_weakest","scope":"each_turn"}]},
+  {"id":"rune-005","name":"Vilente Vindonne","emoji":"🪓","description":"Quand KO, donne sa puissance à sa bourrelle.","basePower":3,"effects":[{"trigger":"destroyed","operation":"transfer_power_to_destroyer","target":"destroyer"}]},
+  {"id":"rune-006","name":"Mariène Mordebout","emoji":"🪦","description":"Quand jouée, ramène une carte KO en tant qu’alliée.","basePower":0,"effects":[{"trigger":"played","operation":"resurrect","target":"random_graveyard","destination":"board","color":"owner"}]},
+  {"id":"rune-007","name":"Donnik Boisang","emoji":"🪵","description":"Quand jouée, met KO une carte alliée adjacente et absorbe sa puissance.","basePower":4,"effects":[{"trigger":"played","operation":"destroy_and_absorb","target":"adjacent_allies"}]},
+  {"id":"rune-008","name":"Venkyr Petivent","emoji":"🐇","description":"Si elle devait être KO, se déplace aléatoirement dans la taverne à la place.","basePower":3,"effects":[{"trigger":"destroying","operation":"move_self_to_random_empty","target":"self"}]}
 ]
