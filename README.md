@@ -4,7 +4,7 @@ Jeu de cartes en ligne, multijoueur et au tour par tour : une baston magique au 
 
 ## État du produit
 
-Le dépôt est en cours de construction et n'est pas encore jouable de bout en bout. L'authentification Google, les parties à deux joueurs, le catalogue local de 19 cartes avec des illustrations carrées en SVG et la création/sauvegarde de decks de dix cartes sont implémentés. Le moteur de règles pur est dans `src/game`; la salle en ligne n'exécute pas encore ce moteur côté serveur. Les définitions sont réparties par catégorie dans `src/game/cards/` et les illustrations générées sont dans `public/cards/`; Supabase ne conserve que les identifiants présents dans les decks.
+Le parcours d'une partie à deux joueurs est implémenté : après la jonction du second joueur, une fonction Edge initialise le moteur, tire au sort le premier joueur et valide chaque coup côté serveur. Les clients reçoivent uniquement la projection publique du plateau; la pioche et les decks complets restent dans l'état privé en base. Le moteur de règles pur est dans `src/game`; les définitions sont réparties par catégorie dans `src/game/cards/` et les illustrations générées sont dans `public/cards/`.
 
 Les tests E2E existants décrivent plusieurs attentes de lobby et de deck : deux joueurs par table, un code de jonction et un deck de dix cartes distinctes. Ils ne couvrent pas encore le moteur décrit dans la spécification.
 
@@ -18,15 +18,16 @@ Les tests E2E existants décrivent plusieurs attentes de lobby et de deck : deux
 - **Synchronisation** : Supabase Realtime signale les changements autorisés; les clients affichent l'état reçu et ne décident pas eux-mêmes de la validité d'un coup.
 - **Tests** : Playwright couvre les parcours navigateur et les scénarios à plusieurs joueurs. Les tests actuels mockent Supabase; des vérifications séparées devront couvrir les politiques RLS et l'intégration Realtime réelle.
 
-La fonction `play_move` actuelle ne valide pas encore les règles propres au jeu. Le gameplay ne peut pas être considéré comme sécurisé ou terminé avant l'implémentation serveur de la spécification et l'ajout de ses tests. Les détails d'enchaînement des effets et l'équilibrage restent à préciser.
+La nouvelle migration `20261211120000_synchronized_gameplay.sql` et la fonction `game` doivent être appliquées et déployées sur le projet Supabase pour activer le parcours en ligne. L'ancienne RPC `play_move` est révoquée; les transitions passent par le serveur qui exécute `src/game/engine.ts` et valide atomiquement l'état attendu avant de persister un coup.
 
 ## Démarrage local
 
 1. Crée un projet Supabase et configure le fournisseur Google dans Auth > Providers. Renseigne les identifiants OAuth Google et autorise les URL de redirection locale et de production dans Auth > URL Configuration.
 2. Copie `.env.example` vers `.env.local`, puis renseigne `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` avec les valeurs publiques du projet. Ne mets jamais une clé `service_role` dans le client.
 3. Applique les migrations avec la CLI Supabase (`supabase link` puis `supabase db push`) ou exécute les fichiers `supabase/migrations/*.sql` dans l'ordre de leur nom. La migration `20261210163938_use_file_card_catalogue.sql` retire la dépendance des decks aux lignes de cartes en base; elle ne copie aucun catalogue dans Supabase.
-4. Dans les réglages Data API du projet, vérifie que la Data API est activée et que le schéma `public` est exposé. Les migrations accordent les droits minimaux et activent RLS sur les tables concernées.
-5. Lance `npm run dev`.
+4. Déploie la fonction Edge `game` (`supabase functions deploy game --use-api`) depuis un CLI Supabase récent capable de regrouper les imports locaux depuis `src/game/`.
+5. Dans les réglages Data API du projet, vérifie que la Data API est activée et que le schéma `public` est exposé. Les migrations accordent les droits minimaux et activent RLS sur les tables concernées.
+6. Lance `npm run dev`.
 
 Les illustrations carrées avec emoji sont générées depuis `src/game/cards/` avec `npm run generate:card-art`.
 

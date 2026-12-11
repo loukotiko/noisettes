@@ -103,4 +103,4 @@ Le moteur version 1 utilise le catalogue courant de 19 cartes, réparties par ca
 
 Les choix encore ouverts (par exemple des coûts de pose, des diagonales ou d'autres zones) ne font pas partie du socle. Le moteur pur est dans `src/game/engine.ts`; les données et le contrat de contribution sont décrits dans `docs/architecture-moteur.md`.
 
-Le moteur pur n'est pas encore branché à la persistance des parties. Les RPC multijoueur actuels enregistrent les coups mais ne recalculent pas l'état avec cet interpréteur. Avant d'utiliser ce moteur pour des parties en ligne, il faut exécuter la résolution côté serveur et y persister l'état validé; le client ne doit jamais être l'autorité du plateau ou du score.
+En ligne, le serveur initialise et résout les parties avec ce moteur puis persiste chaque transition validée. Le navigateur reçoit une projection du plateau sans le contenu du pool et ne décide jamais de l'état ni du score.

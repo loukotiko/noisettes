@@ -5,6 +5,7 @@ import AppLayout from '../../components/AppLayout'
 import { supabase } from '../../lib/supabase'
 import { loadMatchRoom } from './matches'
 import type { MatchRoom } from './matches'
+import { GameArena } from '../game'
 
 type RoomState =
   | { status: 'loading' }
@@ -56,7 +57,9 @@ export default function MatchRoomPage() {
       {state.status === 'loading' && <main className="match-room-page" data-testid="match-room-loading" aria-busy="true" />}
       {state.status === 'error' && <main className="match-room-page"><p className="feedback is-error" role="status">{t('matchRoom.error')}</p></main>}
       {state.status === 'loaded' && (
-        <main className="match-room-page" data-testid="match-room">
+        state.room.status === 'in_progress' || state.room.status === 'finished'
+          ? <GameArena matchId={state.room.id} code={state.room.code} seats={state.room.seats} />
+          : <main className="match-room-page" data-testid="match-room">
           <section aria-labelledby="match-room-title">
             <div className="match-room-heading">
               <p className="eyebrow">{t('matchRoom.eyebrow')}</p>
@@ -74,7 +77,7 @@ export default function MatchRoomPage() {
               })}
             </div>
           </section>
-        </main>
+          </main>
       )}
     </AppLayout>
   )

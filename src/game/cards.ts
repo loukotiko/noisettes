@@ -1,11 +1,11 @@
-import boisson from './cards/boisson.json'
-import ko from './cards/ko.json'
-import traitres from './cards/traitres.json'
-import animaux from './cards/animaux.json'
-import boost from './cards/boost.json'
-import magiciens from './cards/magiciens.json'
-import reserve from './cards/reserve.json'
-import type { CardDefinition } from './types'
+import boisson from './cards/boisson.json' with { type: 'json' }
+import ko from './cards/ko.json' with { type: 'json' }
+import traitres from './cards/traitres.json' with { type: 'json' }
+import animaux from './cards/animaux.json' with { type: 'json' }
+import boost from './cards/boost.json' with { type: 'json' }
+import magiciens from './cards/magiciens.json' with { type: 'json' }
+import reserve from './cards/reserve.json' with { type: 'json' }
+import type { CardDefinition } from './types.ts'
 
 /** Declarative catalogue. Card behaviour lives in the effect interpreter, never in per-card callbacks. */
 const categories = [

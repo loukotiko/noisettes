@@ -27,4 +27,4 @@ Ajouter une entrée au fichier JSON de sa catégorie dans `cards/` avec un ident
 
 ## Limite de déploiement
 
-Le moteur et son catalogue constituent la simulation métier. Les RPC Supabase existants enregistrent encore les coups sans exécuter ce moteur côté serveur. Ne pas utiliser un état calculé dans le navigateur comme autorité d’une partie en ligne : l’intégration multijoueur doit appeler le moteur depuis un adaptateur serveur transactionnel et persister le résultat validé.
+Le moteur et son catalogue constituent la simulation métier. La fonction Edge `game` l'exécute pour initialiser et résoudre les parties. L'état complet, y compris le pool et les decks, est conservé dans `app_private.match_game_states`; les réponses client ne contiennent qu'une projection publique. La fonction de commit compare l'état attendu sous verrou de ligne, enregistre le coup et met à jour le tour dans une transaction. Ne jamais utiliser un état calculé dans le navigateur comme autorité du plateau ou du score.

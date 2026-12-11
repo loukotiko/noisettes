@@ -1,4 +1,4 @@
-import { CARD_CATALOG, CARD_CATALOG_VERSION, getCardDefinition } from './cards'
+import { CARD_CATALOG, CARD_CATALOG_VERSION, getCardDefinition } from './cards.ts'
 import type {
   CardColor,
   CardDefinition,
@@ -14,7 +14,7 @@ import type {
   Player,
   PlayerColor,
   RandomSource,
-} from './types'
+} from './types.ts'
 
 export const BOARD_SIZE = 5
 export const BOARD_CELLS = BOARD_SIZE * BOARD_SIZE

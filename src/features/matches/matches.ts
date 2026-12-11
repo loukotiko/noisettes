@@ -9,7 +9,7 @@ export type MatchRoom = {
   id: string
   code: string
   status: string
-  seats: Array<{ seat: number; deckName: string | null }>
+  seats: Array<{ seat: number; playerId: string; deckName: string | null }>
 }
 
 function parseMatchRoom(value: unknown): MatchRoom {
@@ -28,11 +28,11 @@ function parseMatchRoom(value: unknown): MatchRoom {
     }
 
     const player = value as Record<string, unknown>
-    if (typeof player.seat !== 'number' || (typeof player.deck_name !== 'string' && player.deck_name !== null)) {
+    if (typeof player.seat !== 'number' || typeof player.player_id !== 'string' || (typeof player.deck_name !== 'string' && player.deck_name !== null)) {
       throw new Error('Données de siège invalides.')
     }
 
-    return { seat: player.seat, deckName: player.deck_name }
+    return { seat: player.seat, playerId: player.player_id, deckName: player.deck_name }
   })
 
   return { id: row.id, code: row.code, status: row.status, seats: seats.sort((left, right) => left.seat - right.seat) }
@@ -43,7 +43,7 @@ export async function loadMatchRoom(matchId: string): Promise<MatchRoom> {
 
   const { data, error } = await supabase
     .from('matches')
-    .select('id,code,status,match_players(seat,deck_name)')
+    .select('id,code,status,match_players(seat,player_id,deck_name)')
     .eq('id', matchId)
     .single()
 
